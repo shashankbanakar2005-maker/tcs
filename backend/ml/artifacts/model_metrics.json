@@ -1,0 +1,142 @@
+{
+  "model_version": "ai4i2020-rf-iforest-v1",
+  "trained_at": "2026-12-03 04:15:43 UTC",
+  "dataset": {
+    "name": "AI4I 2020 Predictive Maintenance Dataset (UCI)",
+    "features": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "train_samples": 8000,
+    "test_samples": 2000,
+    "initial_rows": 10000,
+    "rows_after_dedup": 10000,
+    "duplicates_removed": 0,
+    "missing_values_detected": {
+      "UDI": 0,
+      "Product ID": 0,
+      "Type": 0,
+      "Air temperature [K]": 0,
+      "Process temperature [K]": 0,
+      "Rotational speed [rpm]": 0,
+      "Torque [Nm]": 0,
+      "Tool wear [min]": 0,
+      "Machine failure": 0,
+      "TWF": 0,
+      "HDF": 0,
+      "PWF": 0,
+      "OSF": 0,
+      "RNF": 0
+    },
+    "failure_rate_pct": 3.39,
+    "class_distribution": {
+      "no_failure_0": 9661,
+      "failure_1": 339
+    }
+  },
+  "failure_classifier_metrics": {
+    "algorithm": "RandomForestClassifier (class_weight='balanced_subsample')",
+    "accuracy": 0.9835,
+    "precision": 0.8182,
+    "recall": 0.6618,
+    "f1_score": 0.7317,
+    "roc_auc": 0.9672,
+    "confusion_matrix": {
+      "labels": [
+        "No Failure (0)",
+        "Failure (1)"
+      ],
+      "matrix": [
+        [
+          1922,
+          10
+        ],
+        [
+          23,
+          45
+        ]
+      ],
+      "tn": 1922,
+      "fp": 10,
+      "fn": 23,
+      "tp": 45
+    }
+  },
+  "failure_mode_classifier_metrics": {
+    "algorithm": "RandomForestClassifier (multi-class failure mode)",
+    "accuracy": 0.981,
+    "weighted_f1": 0.9792,
+    "classes": [
+      "General Failure",
+      "HDF",
+      "No Failure",
+      "OSF",
+      "PWF",
+      "TWF"
+    ]
+  },
+  "anomaly_detector_metrics": {
+    "algorithm": "IsolationForest (fit on healthy training samples)",
+    "contamination": 0.05,
+    "test_anomalies_flagged": 114,
+    "test_anomaly_rate": 0.057,
+    "failure_capture_recall": 0.2353
+  },
+  "feature_importances": {
+    "Torque [Nm]": 0.326,
+    "Rotational speed [rpm]": 0.3096,
+    "Tool wear [min]": 0.2196,
+    "Air temperature [K]": 0.0884,
+    "Process temperature [K]": 0.0563
+  },
+  "healthy_baseline_stats": {
+    "Air temperature [K]": {
+      "key": "air_temperature",
+      "mean": 299.973,
+      "std": 1.987,
+      "p05": 297.1,
+      "p95": 303.5,
+      "min": 295.3,
+      "max": 304.5
+    },
+    "Process temperature [K]": {
+      "key": "process_temperature",
+      "mean": 309.995,
+      "std": 1.482,
+      "p05": 307.8,
+      "p95": 312.5,
+      "min": 305.7,
+      "max": 313.8
+    },
+    "Rotational speed [rpm]": {
+      "key": "rotational_speed",
+      "mean": 1540.711,
+      "std": 168.945,
+      "p05": 1339.0,
+      "p95": 1864.0,
+      "min": 1168.0,
+      "max": 2695.0
+    },
+    "Torque [Nm]": {
+      "key": "torque",
+      "mean": 39.647,
+      "std": 9.516,
+      "p05": 23.6,
+      "p95": 55.0,
+      "min": 12.6,
+      "max": 68.9
+    },
+    "Tool wear [min]": {
+      "key": "tool_wear",
+      "mean": 106.503,
+      "std": 62.86,
+      "p05": 10.0,
+      "p95": 204.0,
+      "min": 0.0,
+      "max": 244.0
+    }
+  }
+}
