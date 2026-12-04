@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = 10
     seed_demo_data_if_empty: bool = True
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=".env",

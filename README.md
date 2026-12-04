@@ -69,7 +69,7 @@ CORS_ORIGINS=http://localhost:5173,https://your-frontend-domain.com
 MAX_UPLOAD_SIZE_MB=10
 SEED_DEMO_DATA_IF_EMPTY=true
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ### Frontend (`frontend/.env`)

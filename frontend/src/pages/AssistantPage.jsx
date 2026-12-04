@@ -18,7 +18,7 @@ export default function AssistantPage() {
   const [selectedMachineId, setSelectedMachineId] = useState(
     machines.find((m) => m.status === 'Critical')?.id || machines[0]?.id || ''
   );
-  const [chatStatus, setChatStatus] = useState({ configured: false, model: 'gemini-2.5-flash' });
+  const [chatStatus, setChatStatus] = useState({ configured: false, model: 'gemini-3.5-flash-lite' });
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -35,7 +35,7 @@ export default function AssistantPage() {
     if (backendStatus === 'connected') {
       fetchChatStatus()
         .then((res) => setChatStatus(res))
-        .catch(() => setChatStatus({ configured: false, model: 'gemini-2.5-flash' }));
+        .catch(() => setChatStatus({ configured: false, model: 'gemini-3.5-flash-lite' }));
     }
   }, [backendStatus]);
 
