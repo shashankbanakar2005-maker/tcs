@@ -1,6 +1,6 @@
 # Predictive Maintenance Copilot
 
-An industrial AI-powered predictive maintenance platform combining a **React + Vite + Tailwind CSS** dashboard, a **Python FastAPI + MongoDB** backend, **scikit-learn** ML models trained on the UCI **AI4I 2020 Predictive Maintenance Dataset**, and a **Google Gemini** maintenance assistant grounded in live telemetry and prediction outputs.
+An industrial AI-powered predictive maintenance platform combining a **React + Vite + Tailwind CSS** dashboard, a **Python FastAPI + MongoDB** backend, **scikit-learn** ML models trained on the UCI **AI4I 2020 Predictive Maintenance Dataset**, and a **Groq**-powered maintenance assistant grounded in live telemetry and prediction outputs.
 
 ---
 
@@ -15,7 +15,7 @@ An industrial AI-powered predictive maintenance platform combining a **React + V
   - Real held-out test metrics (`Accuracy`, `Precision`, `Recall`, `F1-Score`, `ROC-AUC`, `Confusion Matrix`) exposed at `GET /api/model/metrics`.
 - **Root Cause Analysis**: Statistical z-score and Random Forest feature-importance attribution that explicitly distinguishes **probable (ML-inferred)** causes from **confirmed (physically inspected)** causes.
 - **Maintenance Recommendations**: Prioritized corrective actions and preventive maintenance schedules tied to predicted failure modes and abnormal sensor readings.
-- **Gemini AI Copilot**: Context-grounded conversational assistant (`POST /api/chat`) explaining predictions, abnormal readings, probable causes, maintenance steps, and reports without inventing readings or claiming predictions are physically confirmed.
+- **Groq AI Copilot**: Context-grounded conversational assistant (`POST /api/chat`) explaining predictions, abnormal readings, probable causes, maintenance steps, and reports without inventing readings or claiming predictions are physically confirmed.
 - **Downloadable PDF Reports**: Client-side configurable PDF builder (`jspdf`) and backend PDF export (`GET /api/reports?format=pdf`).
 
 ---
@@ -31,12 +31,12 @@ tcs/
 │   │   ├── database.py            # PyMongo connection, indexes, ML-backed seeding
 │   │   ├── models/schemas.py      # Pydantic v2 validation schemas
 │   │   ├── routers/               # dashboard, machines, upload, predictions, alerts, reports, chat
-│   │   └── services/              # telemetry_service, ml_service, gemini_service, seed_data
+│   │   └── services/              # telemetry_service, ml_service, groq_service, seed_data
 │   ├── ml/
 │   │   ├── data/ai4i2020.csv      # UCI AI4I 2020 dataset
 │   │   ├── artifacts/             # Saved .joblib pipelines + model_metrics.json
 │   │   └── train_models.py        # Reproducible training & evaluation script
-│   ├── tests/test_api.py          # Pytest endpoint, ML, and Gemini tests
+│   ├── tests/test_api.py          # Pytest endpoint, ML, and Groq tests
 │   ├── .env.example
 │   └── requirements.txt
 ├── frontend/
@@ -68,8 +68,9 @@ ENVIRONMENT=production
 CORS_ORIGINS=http://localhost:5173,https://your-frontend-domain.com
 MAX_UPLOAD_SIZE_MB=10
 SEED_DEMO_DATA_IF_EMPTY=true
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_BASE_URL=https://api.groq.com/openai/v1
 ```
 
 ### Frontend (`frontend/.env`)
@@ -128,7 +129,7 @@ App URL: `http://localhost:5173`
    .venv/bin/pip install -r requirements.txt
    ```
 2. Ensure model artifacts exist (or run `.venv/bin/python3 -m ml.train_models` during the build step).
-3. Configure environment variables (`MONGODB_URI`, `MONGODB_DB_NAME`, `CORS_ORIGINS`, `GEMINI_API_KEY`, `GEMINI_MODEL`) in your hosting provider's secret manager.
+3. Configure environment variables (`MONGODB_URI`, `MONGODB_DB_NAME`, `CORS_ORIGINS`, `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_BASE_URL`) in your hosting provider's secret manager.
 4. Start the ASGI server:
    ```bash
    .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
@@ -148,7 +149,7 @@ App URL: `http://localhost:5173`
 
 ## Testing
 
-### Backend API, ML & Gemini Tests
+### Backend API, ML & Groq Tests
 ```bash
 cd backend
 .venv/bin/pytest -v

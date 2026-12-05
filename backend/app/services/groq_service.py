@@ -1,11 +1,10 @@
-"""Gemini AI Maintenance Assistant service grounded strictly in live MongoDB & ML context."""
+"""Groq AI Maintenance Assistant service grounded strictly in live MongoDB & ML context."""
 
 import json
 import logging
 from typing import Any, Dict, List, Optional
 
-from google import genai
-from google.genai import types
+from groq import Groq
 from pymongo.database import Database
 
 from app.config import get_settings
@@ -29,8 +28,8 @@ STRICT GROUNDING RULES (NEVER VIOLATE):
 """
 
 
-class GeminiNotConfiguredError(RuntimeError):
-    """Raised when GEMINI_API_KEY is missing."""
+class GroqNotConfiguredError(RuntimeError):
+    """Raised when GROQ_API_KEY is missing."""
 
 
 def build_grounding_context(
@@ -94,11 +93,14 @@ def build_grounding_context(
     return context
 
 
-def _create_genai_client(api_key: str) -> genai.Client:
-    return genai.Client(api_key=api_key)
+def _create_groq_client(api_key: str, base_url: Optional[str] = None) -> Groq:
+    kwargs: Dict[str, Any] = {"api_key": api_key}
+    if base_url:
+        kwargs["base_url"] = base_url
+    return Groq(**kwargs)
 
 
-def ask_gemini_copilot(
+def ask_groq_copilot(
     db: Database,
     user_message: str,
     machine_id: Optional[str] = None,
@@ -106,9 +108,9 @@ def ask_gemini_copilot(
     include_report_context: bool = True,
 ) -> Dict[str, Any]:
     settings = get_settings()
-    if not settings.gemini_api_key or settings.gemini_api_key == "your_gemini_api_key_here":
-        raise GeminiNotConfiguredError(
-            "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY in backend/.env to enable the Gemini AI Copilot."
+    if not settings.groq_api_key or settings.groq_api_key == "your_groq_api_key_here":
+        raise GroqNotConfiguredError(
+            "GROQ_API_KEY is not configured. Set GROQ_API_KEY in backend/.env to enable the Groq AI Copilot."
         )
 
     context_data = build_grounding_context(
@@ -118,47 +120,33 @@ def ask_gemini_copilot(
     )
     context_json = json.dumps(context_data, indent=2, default=str)
 
-    contents: List[types.Content] = [
-        types.Content(
-            role="user",
-            parts=[
-                types.Part.from_text(
-                    text=f"LIVE_CONTEXT_JSON (authoritative plant & ML state):\n```json\n{context_json}\n```"
-                )
-            ],
-        ),
-        types.Content(
-            role="model",
-            parts=[
-                types.Part.from_text(
-                    text="Understood. I will answer strictly using LIVE_CONTEXT_JSON without inventing readings or claiming predicted failures are confirmed."
-                )
-            ],
-        ),
+    messages: List[Dict[str, str]] = [
+        {"role": "system", "content": SYSTEM_INSTRUCTION},
+        {
+            "role": "user",
+            "content": f"LIVE_CONTEXT_JSON (authoritative plant & ML state):\n```json\n{context_json}\n```",
+        },
+        {
+            "role": "assistant",
+            "content": "Understood. I will answer strictly using LIVE_CONTEXT_JSON without inventing readings or claiming predicted failures are confirmed.",
+        },
     ]
 
     for turn in history or []:
-        role = "model" if turn["role"] == "assistant" else "user"
-        contents.append(
-            types.Content(role=role, parts=[types.Part.from_text(text=turn["content"])])
-        )
+        role = "assistant" if turn.get("role") == "assistant" else "user"
+        messages.append({"role": role, "content": turn.get("content", "")})
 
-    contents.append(
-        types.Content(role="user", parts=[types.Part.from_text(text=user_message)])
+    messages.append({"role": "user", "content": user_message})
+
+    client = _create_groq_client(settings.groq_api_key, settings.groq_base_url)
+    response = client.chat.completions.create(
+        model=settings.groq_model,
+        messages=messages,
+        temperature=0.2,
+        max_tokens=1024,
     )
 
-    client = _create_genai_client(settings.gemini_api_key)
-    response = client.models.generate_content(
-        model=settings.gemini_model,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-            temperature=0.2,
-            max_output_tokens=1024,
-        ),
-    )
-
-    reply_text = (response.text or "").strip()
+    reply_text = (response.choices[0].message.content or "").strip() if response.choices else ""
     if not reply_text:
         reply_text = "I could not generate a response from the provided telemetry context. Please try rephrasing your question."
 
@@ -170,7 +158,7 @@ def ask_gemini_copilot(
 
     return {
         "reply": reply_text,
-        "model": settings.gemini_model,
+        "model": settings.groq_model,
         "contextSummary": {
             "machineId": machine_id or "ALL_FLEET",
             "fleetTotal": context_data["fleet_summary"]["total_machines"],

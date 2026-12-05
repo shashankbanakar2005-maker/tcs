@@ -18,12 +18,12 @@ export default function AssistantPage() {
   const [selectedMachineId, setSelectedMachineId] = useState(
     machines.find((m) => m.status === 'Critical')?.id || machines[0]?.id || ''
   );
-  const [chatStatus, setChatStatus] = useState({ configured: false, model: 'gemini-3.5-flash-lite' });
+  const [chatStatus, setChatStatus] = useState({ configured: false, model: 'llama-3.3-70b-versatile' });
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
       content:
-        'Hello! I am the Predictive Maintenance Copilot backed by Google Gemini. Select a machine asset or ask about fleet health, abnormal sensor readings, ML failure predictions, probable root causes, maintenance actions, or prediction reports. I ground every answer strictly in your live MongoDB telemetry and trained ML outputs.',
+        'Hello! I am the Predictive Maintenance Copilot backed by Groq. Select a machine asset or ask about fleet health, abnormal sensor readings, ML failure predictions, probable root causes, maintenance actions, or prediction reports. I ground every answer strictly in your live MongoDB telemetry and trained ML outputs.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -35,7 +35,7 @@ export default function AssistantPage() {
     if (backendStatus === 'connected') {
       fetchChatStatus()
         .then((res) => setChatStatus(res))
-        .catch(() => setChatStatus({ configured: false, model: 'gemini-3.5-flash-lite' }));
+        .catch(() => setChatStatus({ configured: false, model: 'llama-3.3-70b-versatile' }));
     }
   }, [backendStatus]);
 
@@ -69,7 +69,7 @@ export default function AssistantPage() {
 
     if (backendStatus !== 'connected') {
       setErrorMsg(
-        'FastAPI backend is offline. Start FastAPI, MongoDB, and set GEMINI_API_KEY in backend/.env to chat with Gemini.'
+        'FastAPI backend is offline. Start FastAPI, MongoDB, and set GROQ_API_KEY in backend/.env to chat with the Groq copilot.'
       );
       return;
     }
@@ -98,7 +98,7 @@ export default function AssistantPage() {
         },
       ]);
     } catch (err) {
-      setErrorMsg(err?.message || 'Gemini API request failed.');
+      setErrorMsg(err?.message || 'Groq API request failed.');
     } finally {
       setLoading(false);
     }
@@ -109,13 +109,13 @@ export default function AssistantPage() {
       <TransparencyBanner
         title={
           backendStatus === 'connected' && chatStatus.configured
-            ? `Gemini AI Copilot Ready (${chatStatus.model})`
-            : 'Gemini AI Copilot Configuration Status'
+            ? `Groq AI Copilot Ready (${chatStatus.model})`
+            : 'Groq AI Copilot Configuration Status'
         }
         message={
           backendStatus === 'connected' && chatStatus.configured
-            ? 'Every answer is grounded in live MongoDB sensor telemetry, Random Forest predictions, and Isolation Forest anomalies. Gemini is instructed never to invent sensor readings or treat predicted failures as physically confirmed.'
-            : 'To activate live Gemini responses, ensure the FastAPI backend + MongoDB are running and set GEMINI_API_KEY inside backend/.env.'
+            ? 'Every answer is grounded in live MongoDB sensor telemetry, Random Forest predictions, and Isolation Forest anomalies. The copilot is instructed never to invent sensor readings or treat predicted failures as physically confirmed.'
+            : 'To activate live Groq responses, ensure the FastAPI backend + MongoDB are running and set GROQ_API_KEY inside backend/.env.'
         }
       />
 
@@ -128,14 +128,14 @@ export default function AssistantPage() {
               Grounding Context Machine
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Sensor readings and ML results for this machine are sent as context to Gemini
+              Sensor readings and ML results for this machine are sent as context to Groq
             </p>
 
             <select
               value={selectedMachineId}
               onChange={(e) => setSelectedMachineId(e.target.value)}
               className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-              aria-label="Select machine context for Gemini assistant"
+              aria-label="Select machine context for Groq assistant"
             >
               <option value="">All Fleet Overview ({machines.length} Assets)</option>
               {machines.map((m) => (
@@ -207,7 +207,7 @@ export default function AssistantPage() {
             <div className="flex items-center gap-2.5">
               <MessageSquare className="h-4.5 w-4.5 text-cyan-500" />
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Gemini Maintenance Assistant
+                Groq Maintenance Assistant
               </h2>
             </div>
             <span
@@ -261,7 +261,7 @@ export default function AssistantPage() {
             {loading && (
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <Bot className="h-4 w-4 animate-pulse text-cyan-500" />
-                <span>Analyzing live sensor telemetry &amp; ML predictions with Gemini...</span>
+                <span>Analyzing live sensor telemetry &amp; ML predictions with Groq...</span>
               </div>
             )}
             <div ref={endRef} />

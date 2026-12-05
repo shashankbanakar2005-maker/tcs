@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   { path: '/predictions', label: 'AI Predictions', icon: BrainCircuit },
   { path: '/root-cause', label: 'Root Cause Analysis', icon: SearchCheck },
   { path: '/maintenance', label: 'Maintenance', icon: Wrench },
-  { path: '/assistant', label: 'Gemini Copilot', icon: Bot },
+  { path: '/assistant', label: 'Groq Copilot', icon: Bot },
   { path: '/reports', label: 'Reports', icon: FileText },
 ];
 

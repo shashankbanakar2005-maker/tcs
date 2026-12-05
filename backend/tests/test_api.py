@@ -244,12 +244,12 @@ def test_alerts_and_reports(client: TestClient):
     assert report_pdf.content.startswith(b"%PDF-")
 
 
-def test_gemini_chat_status_and_grounding(client: TestClient, monkeypatch):
+def test_groq_chat_status_and_grounding(client: TestClient, monkeypatch):
     from app.config import get_settings
-    from app.services import gemini_service
+    from app.services import groq_service
 
     # 1. Unconfigured API key -> status reports configured=False and POST returns 503
-    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("GROQ_API_KEY", "")
     get_settings.cache_clear()
     status_res = client.get("/api/chat/status")
     assert status_res.status_code == 200
@@ -261,26 +261,36 @@ def test_gemini_chat_status_and_grounding(client: TestClient, monkeypatch):
     )
     assert unconfigured_res.status_code == 503
 
-    # 2. Configured API key with mocked google-genai client verifying live sensor/ML grounding
+    # 2. Configured API key with mocked Groq client verifying live sensor/ML grounding
     captured = {}
 
-    class FakeModels:
-        def generate_content(self, model, contents, config):
+    class FakeCompletions:
+        def create(self, model, messages, temperature, max_tokens):
             captured["model"] = model
-            captured["contents"] = contents
-            captured["system_instruction"] = config.system_instruction
+            captured["messages"] = messages
+            captured["temperature"] = temperature
+            captured["max_tokens"] = max_tokens
+
+            class FakeMessage:
+                content = "Based on live telemetry, GEN-TRB-06 shows 96.4 C and 9.15 mm/s. Predicted failure risk is probable and requires physical inspection."
+
+            class FakeChoice:
+                message = FakeMessage()
 
             class FakeResp:
-                text = "Based on live telemetry, GEN-TRB-06 shows 96.4 C and 9.15 mm/s. Predicted failure risk is probable and requires physical inspection."
+                choices = [FakeChoice()]
 
             return FakeResp()
 
-    class FakeClient:
-        models = FakeModels()
+    class FakeChat:
+        completions = FakeCompletions()
 
-    monkeypatch.setenv("GEMINI_API_KEY", "test-only-dummy-key")
+    class FakeClient:
+        chat = FakeChat()
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-only-dummy-key")
     get_settings.cache_clear()
-    monkeypatch.setattr(gemini_service, "_create_genai_client", lambda _key: FakeClient())
+    monkeypatch.setattr(groq_service, "_create_groq_client", lambda _key, _base_url=None: FakeClient())
 
     status_ok = client.get("/api/chat/status")
     assert status_ok.status_code == 200
@@ -300,11 +310,12 @@ def test_gemini_chat_status_and_grounding(client: TestClient, monkeypatch):
     assert body["contextSummary"]["machineId"] == "GEN-TRB-06"
     assert body["contextSummary"]["fleetTotal"] == 12
 
-    # Ensure actual telemetry & anti-hallucination instructions were sent to Gemini
-    context_text = captured["contents"][0].parts[0].text
+    # Ensure actual telemetry & anti-hallucination instructions were sent to Groq
+    system_text = captured["messages"][0]["content"]
+    context_text = captured["messages"][1]["content"]
+    assert "NEVER invent" in system_text
     assert "GEN-TRB-06" in context_text
     assert "96.4" in context_text
     assert "confirmed_causes" in context_text
-    assert "NEVER invent" in captured["system_instruction"]
 
     get_settings.cache_clear()
